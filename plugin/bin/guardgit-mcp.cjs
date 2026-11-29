@@ -31021,7 +31021,7 @@ function N3(Z, $, J, X, V) {
 var import_meta = {};
 var COCKPIT_RESOURCE_URI = "ui://guardgit/cockpit.html";
 var SERVER_NAME = "guardgit-mcp";
-var SERVER_VERSION = "1.0.0";
+var SERVER_VERSION = "1.0.1";
 var SAMPLE_OLD_JSON = JSON.stringify(
   {
     name: "example-service",
@@ -31226,6 +31226,13 @@ function createGuardGitServer(runGit = createExecGitRunner()) {
     {
       title: "GuardGit Cockpit",
       description: "Open the interactive GuardGit DevSecOps Cockpit for a repository: runs pre-commit secret/artifact guard, blast-radius + read-only git merge-tree conflict check, atomic commit splitter, and structural JSON diff.",
+      annotations: {
+        title: "GuardGit Cockpit",
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false
+      },
       inputSchema: {
         repoPath: external_exports.string().optional().describe("Absolute or relative path to the Git repository. Defaults to current working directory."),
         targetBranch: external_exports.string().optional().describe("Target branch for read-only git merge-tree conflict dry-run (e.g. main, origin/main)."),
@@ -31273,6 +31280,13 @@ function createGuardGitServer(runGit = createExecGitRunner()) {
     {
       title: "Pre-Commit Secret & Artifact Guard",
       description: "Scan a repository, unified diff, or file list for leaked .env files, cloud/LLM API keys, JWTs, private keys, high-entropy secrets, large/binary blobs, local DBs, and build artifacts. Returns masked findings, 0-100 risk score, PASS/WARN/BLOCK verdict, and remediation commands.",
+      annotations: {
+        title: "Pre-Commit Secret & Artifact Guard",
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false
+      },
       inputSchema: {
         repoPath: external_exports.string().optional().describe("Repository path to scan (read-only). Defaults to current working directory if diff and files are omitted."),
         diff: external_exports.string().optional().describe("Optional raw unified diff text to scan in memory."),
@@ -31328,6 +31342,13 @@ function createGuardGitServer(runGit = createExecGitRunner()) {
     {
       title: "Structural JSON Diff Engine",
       description: "Compute a semantic key-level and keyed-array diff with automatic breaking-change detection for two JSON payloads or a tracked JSON file against HEAD.",
+      annotations: {
+        title: "Structural JSON Diff Engine",
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false
+      },
       inputSchema: {
         oldJson: external_exports.string().optional().describe("Baseline JSON text."),
         newJson: external_exports.string().optional().describe("Updated JSON text."),
@@ -31405,6 +31426,13 @@ ${jsonDiff.textSummary}` }],
     {
       title: "Blast-Radius & Merge-Tree Conflict Advisor",
       description: "Analyze commit blast radius across sensitive paths (auth, migrations, CI/CD, API contracts, config) and execute a strictly read-only git merge-tree --write-tree dry-run conflict check against the target branch.",
+      annotations: {
+        title: "Blast-Radius & Merge-Tree Conflict Advisor",
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false
+      },
       inputSchema: {
         repoPath: external_exports.string().optional().describe("Git repository path. Defaults to current working directory."),
         targetBranch: external_exports.string().optional().describe("Target branch for merge-tree conflict check (auto-detects origin/main or main if omitted)."),
@@ -31457,6 +31485,13 @@ ${jsonDiff.textSummary}` }],
     {
       title: "Atomic Commit Splitter",
       description: "Group staged and unstaged repository changes into logically ordered Conventional Commits while automatically excluding blocked secrets and build artifacts.",
+      annotations: {
+        title: "Atomic Commit Splitter",
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false
+      },
       inputSchema: {
         repoPath: external_exports.string().optional().describe("Git repository path. Defaults to current working directory."),
         files: external_exports.array(

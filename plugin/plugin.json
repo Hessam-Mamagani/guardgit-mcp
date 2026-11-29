@@ -1,7 +1,7 @@
 {
   "name": "guardgit-mcp",
   "displayName": "GuardGit MCP",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Pre-commit DevSecOps secret and artifact guard, structural JSON diff engine, read-only git merge-tree blast-radius advisor, and atomic commit splitter with an interactive SEP-1865 cockpit.",
   "author": {
     "name": "Hessam Mamagani",
