@@ -40,6 +40,10 @@ async function runSmokeAgainstEntry(entryRelativePath: string): Promise<void> {
       const meta = tool._meta as Record<string, unknown> | undefined;
       const ui = meta?.ui as Record<string, unknown> | undefined;
       assert.equal(ui?.resourceUri, "ui://guardgit/cockpit.html");
+      assert.equal(tool.annotations?.readOnlyHint, true, `Tool ${tool.name} missing readOnlyHint: true`);
+      assert.equal(tool.annotations?.destructiveHint, false, `Tool ${tool.name} missing destructiveHint: false`);
+      assert.equal(tool.annotations?.idempotentHint, true, `Tool ${tool.name} missing idempotentHint: true`);
+      assert.equal(tool.annotations?.openWorldHint, false, `Tool ${tool.name} missing openWorldHint: false`);
     }
 
     const cockpitTool = toolsRes.tools.find((t) => t.name === "open_guardgit_cockpit");

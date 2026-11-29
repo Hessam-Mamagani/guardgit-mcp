@@ -1,0 +1,134 @@
+name: Autopilot Publish
+
+on:
+  push:
+    branches:
+      - Publish
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Optional explicit version (e.g. 1.1.0). Leave blank to auto-bump patch from npm."
+        required: false
+        type: string
+
+concurrency:
+  group: publish-guardgit-mcp
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  publish:
+    if: >-
+      github.ref == 'refs/heads/Publish' &&
+      (github.event_name == 'workflow_dispatch' ||
+       !startsWith(github.event.head_commit.message, 'chore(release):'))
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Publish branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Ensure npm supports OIDC Trusted Publishing (>= 11.5.1)
+        run: |
+          npm install -g npm@latest
+          node -v
+          npm -v
+
+      - name: Resolve and sync release version across all manifests
+        id: ver
+        run: |
+          if [ -n "${{ inputs.version }}" ]; then
+            node scripts/sync-version.mjs --version "${{ inputs.version }}"
+          else
+            node scripts/sync-version.mjs --auto-from-npm
+          fi
+
+      - name: Install dependencies, build, and run full test + smoke suite
+        run: |
+          npm ci
+          npm test
+
+      - name: Install Official MCP Registry publisher and validate server.json
+        run: |
+          set -euo pipefail
+          os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          arch="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+          curl --fail --location --silent --show-error \
+            "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_${os}_${arch}.tar.gz" \
+            | tar xz -C "${RUNNER_TEMP}" mcp-publisher
+          chmod +x "${RUNNER_TEMP}/mcp-publisher"
+          "${RUNNER_TEMP}/mcp-publisher" validate
+
+      - name: Publish to npm via OIDC Trusted Publishing
+        run: npm publish --access public
+
+      - name: Wait for npm registry propagation
+        run: |
+          set -euo pipefail
+          TARGET="${{ steps.ver.outputs.version }}"
+          for i in $(seq 1 30); do
+            LATEST="$(curl -fsSL https://registry.npmjs.org/guardgit-mcp | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d['dist-tags']?.latest || '');")"
+            echo "Attempt $i: npm dist-tags.latest=$LATEST (target=$TARGET)"
+            if [ "$LATEST" = "$TARGET" ]; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Timed out waiting for guardgit-mcp@${TARGET} to propagate on npm."
+          exit 1
+
+      - name: Publish to Official MCP Registry via GitHub OIDC
+        run: |
+          set -euo pipefail
+          "${RUNNER_TEMP}/mcp-publisher" login github-oidc
+          "${RUNNER_TEMP}/mcp-publisher" publish
+          curl -fsSL "https://registry.modelcontextprotocol.io/v0/servers?search=guardgit-mcp" | head -c 500
+          echo ""
+
+      - name: Commit release manifests, tag, GitHub Release, and sync main if fast-forwardable
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.ver.outputs.version }}"
+          TAG="${{ steps.ver.outputs.tag }}"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -- package.json server.json src/server.ts plugin/plugin.json plugin/bin/guardgit-mcp.cjs plugin/ui/cockpit.html
+          if [ -f package-lock.json ]; then
+            git add -- package-lock.json
+          fi
+
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(release): ${TAG} [skip ci]"
+            git push origin Publish
+          fi
+
+          if ! git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+            git tag -a "${TAG}" -m "GuardGit MCP ${TAG}"
+            git push origin "${TAG}"
+          fi
+
+          if ! gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release create "${TAG}" --title "GuardGit MCP ${TAG}" --generate-notes
+          fi
+
+          git fetch origin main
+          if git merge-base --is-ancestor origin/main HEAD; then
+            git push origin HEAD:refs/heads/main
+            echo "Fast-forwarded main to ${TAG}."
+          else
+            echo "Skipped fast-forwarding main because origin/main has newer commits."
+          fi
