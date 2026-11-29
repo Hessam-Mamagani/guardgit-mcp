@@ -271,6 +271,13 @@ export function createGuardGitServer(
       title: "GuardGit Cockpit",
       description:
         "Open the interactive GuardGit DevSecOps Cockpit for a repository: runs pre-commit secret/artifact guard, blast-radius + read-only git merge-tree conflict check, atomic commit splitter, and structural JSON diff.",
+      annotations: {
+        title: "GuardGit Cockpit",
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
       inputSchema: {
         repoPath: z
           .string()
@@ -332,6 +339,13 @@ export function createGuardGitServer(
       title: "Pre-Commit Secret & Artifact Guard",
       description:
         "Scan a repository, unified diff, or file list for leaked .env files, cloud/LLM API keys, JWTs, private keys, high-entropy secrets, large/binary blobs, local DBs, and build artifacts. Returns masked findings, 0-100 risk score, PASS/WARN/BLOCK verdict, and remediation commands.",
+      annotations: {
+        title: "Pre-Commit Secret & Artifact Guard",
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
       inputSchema: {
         repoPath: z
           .string()
@@ -411,6 +425,13 @@ export function createGuardGitServer(
       title: "Structural JSON Diff Engine",
       description:
         "Compute a semantic key-level and keyed-array diff with automatic breaking-change detection for two JSON payloads or a tracked JSON file against HEAD.",
+      annotations: {
+        title: "Structural JSON Diff Engine",
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
       inputSchema: {
         oldJson: z.string().optional().describe("Baseline JSON text."),
         newJson: z.string().optional().describe("Updated JSON text."),
@@ -507,6 +528,13 @@ export function createGuardGitServer(
       title: "Blast-Radius & Merge-Tree Conflict Advisor",
       description:
         "Analyze commit blast radius across sensitive paths (auth, migrations, CI/CD, API contracts, config) and execute a strictly read-only git merge-tree --write-tree dry-run conflict check against the target branch.",
+      annotations: {
+        title: "Blast-Radius & Merge-Tree Conflict Advisor",
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
       inputSchema: {
         repoPath: z
           .string()
@@ -575,6 +603,13 @@ export function createGuardGitServer(
       title: "Atomic Commit Splitter",
       description:
         "Group staged and unstaged repository changes into logically ordered Conventional Commits while automatically excluding blocked secrets and build artifacts.",
+      annotations: {
+        title: "Atomic Commit Splitter",
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
       inputSchema: {
         repoPath: z
           .string()
