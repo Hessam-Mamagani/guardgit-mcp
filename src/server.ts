@@ -28,7 +28,7 @@ import {
 
 export const COCKPIT_RESOURCE_URI = "ui://guardgit/cockpit.html";
 export const SERVER_NAME = "guardgit-mcp";
-export const SERVER_VERSION = "1.0.2";
+export const SERVER_VERSION = "1.0.3";
 
 const SeveritySchema = z.enum(["critical", "high", "medium", "low"]);
 const GuardVerdictSchema = z.enum(["PASS", "WARN", "BLOCK"]);
