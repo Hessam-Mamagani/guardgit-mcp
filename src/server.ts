@@ -28,7 +28,7 @@ import {
 
 export const COCKPIT_RESOURCE_URI = "ui://guardgit/cockpit.html";
 export const SERVER_NAME = "guardgit-mcp";
-export const SERVER_VERSION = "1.0.1";
+export const SERVER_VERSION = "1.0.2";
 
 const SAMPLE_OLD_JSON = JSON.stringify(
   {

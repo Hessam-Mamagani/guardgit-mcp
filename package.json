@@ -1,7 +1,7 @@
 {
   "name": "guardgit-mcp",
   "mcpName": "io.github.Hessam-Mamagani/guardgit-mcp",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Pre-commit DevSecOps safety net, structural JSON diff engine, read-only git merge-tree blast-radius advisor, and atomic commit splitter delivered as a SEP-1865 MCP App and CLI.",
   "license": "AGPL-3.0-only",
   "author": {

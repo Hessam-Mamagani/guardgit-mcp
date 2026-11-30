@@ -31021,7 +31021,7 @@ function N3(Z, $, J, X, V) {
 var import_meta = {};
 var COCKPIT_RESOURCE_URI = "ui://guardgit/cockpit.html";
 var SERVER_NAME = "guardgit-mcp";
-var SERVER_VERSION = "1.0.1";
+var SERVER_VERSION = "1.0.2";
 var SAMPLE_OLD_JSON = JSON.stringify(
   {
     name: "example-service",
@@ -31225,7 +31225,7 @@ function createGuardGitServer(runGit = createExecGitRunner()) {
     "open_guardgit_cockpit",
     {
       title: "GuardGit Cockpit",
-      description: "Open the interactive GuardGit DevSecOps Cockpit for a repository: runs pre-commit secret/artifact guard, blast-radius + read-only git merge-tree conflict check, atomic commit splitter, and structural JSON diff.",
+      description: "Launch the interactive visual GuardGit Cockpit dashboard for an all-in-one repository health overview. Use ONLY when the user explicitly requests the visual cockpit UI or a combined full-repo pre-commit report. Do NOT call this for a single targeted check \u2014 prefer the focused tools (scan_precommit_guard, diff_structural_json, analyze_blast_radius, or plan_atomic_commits) for programmatic or single-purpose requests. Strictly read-only: never mutates files or commits.",
       annotations: {
         title: "GuardGit Cockpit",
         readOnlyHint: true,
@@ -31279,7 +31279,7 @@ function createGuardGitServer(runGit = createExecGitRunner()) {
     "scan_precommit_guard",
     {
       title: "Pre-Commit Secret & Artifact Guard",
-      description: "Scan a repository, unified diff, or file list for leaked .env files, cloud/LLM API keys, JWTs, private keys, high-entropy secrets, large/binary blobs, local DBs, and build artifacts. Returns masked findings, 0-100 risk score, PASS/WARN/BLOCK verdict, and remediation commands.",
+      description: "Prefer this focused tool over open_guardgit_cockpit whenever you only need secret, credential, or artifact detection. Read-only scan of a repository, unified diff, or file list for leaked .env files, cloud/LLM API keys, JWTs, private keys, high-entropy secrets, large/binary blobs, local DBs, and build artifacts; returns masked findings, 0-100 risk score, PASS/WARN/BLOCK verdict, and copyable remediation commands (never modifies files).",
       annotations: {
         title: "Pre-Commit Secret & Artifact Guard",
         readOnlyHint: true,
@@ -31341,7 +31341,7 @@ function createGuardGitServer(runGit = createExecGitRunner()) {
     "diff_structural_json",
     {
       title: "Structural JSON Diff Engine",
-      description: "Compute a semantic key-level and keyed-array diff with automatic breaking-change detection for two JSON payloads or a tracked JSON file against HEAD.",
+      description: "Prefer this focused tool over open_guardgit_cockpit whenever you only need to compare JSON files or payloads. Read-only semantic key-level and keyed-array diff with automatic breaking-change detection for two inline JSON strings or a tracked repository JSON file against a Git ref (default: HEAD).",
       annotations: {
         title: "Structural JSON Diff Engine",
         readOnlyHint: true,
@@ -31425,7 +31425,7 @@ ${jsonDiff.textSummary}` }],
     "analyze_blast_radius",
     {
       title: "Blast-Radius & Merge-Tree Conflict Advisor",
-      description: "Analyze commit blast radius across sensitive paths (auth, migrations, CI/CD, API contracts, config) and execute a strictly read-only git merge-tree --write-tree dry-run conflict check against the target branch.",
+      description: "Prefer this focused tool over open_guardgit_cockpit whenever you only need change-impact scoring or merge conflict prediction. Read-only blast-radius heatmap across sensitive paths (auth, migrations, CI/CD, API contracts, config) plus an in-memory git merge-tree --write-tree dry-run conflict check against a target branch (zero working-tree mutations).",
       annotations: {
         title: "Blast-Radius & Merge-Tree Conflict Advisor",
         readOnlyHint: true,
@@ -31484,7 +31484,7 @@ ${jsonDiff.textSummary}` }],
     "plan_atomic_commits",
     {
       title: "Atomic Commit Splitter",
-      description: "Group staged and unstaged repository changes into logically ordered Conventional Commits while automatically excluding blocked secrets and build artifacts.",
+      description: "Prefer this focused tool over open_guardgit_cockpit whenever you only need to split changes into clean commits. Read-only planner that groups staged and unstaged changes into logically ordered Conventional Commits while automatically excluding blocked secrets and build artifacts, returning ready-to-run git add/commit commands without mutating the repository.",
       annotations: {
         title: "Atomic Commit Splitter",
         readOnlyHint: true,

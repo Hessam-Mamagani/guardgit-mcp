@@ -3,7 +3,7 @@
   "name": "io.github.Hessam-Mamagani/guardgit-mcp",
   "title": "GuardGit MCP",
   "description": "Pre-commit secret guard, structural JSON diff, merge-tree conflict & atomic commit SEP-1865 MCP App",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "websiteUrl": "https://hessam-mamagani.github.io",
   "repository": {
     "url": "https://github.com/Hessam-Mamagani/guardgit-mcp",
@@ -14,7 +14,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "guardgit-mcp",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "transport": {
         "type": "stdio"
       }
