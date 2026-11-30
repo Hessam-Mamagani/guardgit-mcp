@@ -270,7 +270,7 @@ export function createGuardGitServer(
     {
       title: "GuardGit Cockpit",
       description:
-        "Open the interactive GuardGit DevSecOps Cockpit for a repository: runs pre-commit secret/artifact guard, blast-radius + read-only git merge-tree conflict check, atomic commit splitter, and structural JSON diff.",
+        "Launch the interactive visual GuardGit Cockpit dashboard for an all-in-one repository health overview. Use ONLY when the user explicitly requests the visual cockpit UI or a combined full-repo pre-commit report. Do NOT call this for a single targeted check — prefer the focused tools (scan_precommit_guard, diff_structural_json, analyze_blast_radius, or plan_atomic_commits) for programmatic or single-purpose requests. Strictly read-only: never mutates files or commits.",
       annotations: {
         title: "GuardGit Cockpit",
         readOnlyHint: true,
@@ -338,7 +338,7 @@ export function createGuardGitServer(
     {
       title: "Pre-Commit Secret & Artifact Guard",
       description:
-        "Scan a repository, unified diff, or file list for leaked .env files, cloud/LLM API keys, JWTs, private keys, high-entropy secrets, large/binary blobs, local DBs, and build artifacts. Returns masked findings, 0-100 risk score, PASS/WARN/BLOCK verdict, and remediation commands.",
+        "Prefer this focused tool over open_guardgit_cockpit whenever you only need secret, credential, or artifact detection. Read-only scan of a repository, unified diff, or file list for leaked .env files, cloud/LLM API keys, JWTs, private keys, high-entropy secrets, large/binary blobs, local DBs, and build artifacts; returns masked findings, 0-100 risk score, PASS/WARN/BLOCK verdict, and copyable remediation commands (never modifies files).",
       annotations: {
         title: "Pre-Commit Secret & Artifact Guard",
         readOnlyHint: true,
@@ -424,7 +424,7 @@ export function createGuardGitServer(
     {
       title: "Structural JSON Diff Engine",
       description:
-        "Compute a semantic key-level and keyed-array diff with automatic breaking-change detection for two JSON payloads or a tracked JSON file against HEAD.",
+        "Prefer this focused tool over open_guardgit_cockpit whenever you only need to compare JSON files or payloads. Read-only semantic key-level and keyed-array diff with automatic breaking-change detection for two inline JSON strings or a tracked repository JSON file against a Git ref (default: HEAD).",
       annotations: {
         title: "Structural JSON Diff Engine",
         readOnlyHint: true,
@@ -527,7 +527,7 @@ export function createGuardGitServer(
     {
       title: "Blast-Radius & Merge-Tree Conflict Advisor",
       description:
-        "Analyze commit blast radius across sensitive paths (auth, migrations, CI/CD, API contracts, config) and execute a strictly read-only git merge-tree --write-tree dry-run conflict check against the target branch.",
+        "Prefer this focused tool over open_guardgit_cockpit whenever you only need change-impact scoring or merge conflict prediction. Read-only blast-radius heatmap across sensitive paths (auth, migrations, CI/CD, API contracts, config) plus an in-memory git merge-tree --write-tree dry-run conflict check against a target branch (zero working-tree mutations).",
       annotations: {
         title: "Blast-Radius & Merge-Tree Conflict Advisor",
         readOnlyHint: true,
@@ -602,7 +602,7 @@ export function createGuardGitServer(
     {
       title: "Atomic Commit Splitter",
       description:
-        "Group staged and unstaged repository changes into logically ordered Conventional Commits while automatically excluding blocked secrets and build artifacts.",
+        "Prefer this focused tool over open_guardgit_cockpit whenever you only need to split changes into clean commits. Read-only planner that groups staged and unstaged changes into logically ordered Conventional Commits while automatically excluding blocked secrets and build artifacts, returning ready-to-run git add/commit commands without mutating the repository.",
       annotations: {
         title: "Atomic Commit Splitter",
         readOnlyHint: true,

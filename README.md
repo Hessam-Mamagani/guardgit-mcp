@@ -126,5 +126,5 @@ npm test
 
 ## License (Dual-Licensed: GNU AGPL-3.0 + Commercial)
 
-- **Open-Source License (Free)**: Copyright (c) 2026 Hessam Mamagani. Licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)** — see [LICENSE](./LICENSE). Free for personal, open-source, and local developer CLI/MCP usage. Any modified or network-hosted derivative must remain open-source under AGPL-3.0 with original copyright attribution.
-- **Commercial / Enterprise License**: Organizations or developers wishing to embed GuardGit MCP inside proprietary/closed-source software, distribute modified closed-source derivatives, or license enterprise Pro integrations can obtain a commercial license — see [COMMERCIAL_LICENSE.md](./COMMERCIAL_LICENSE.md).
+- **Open-Source License (Free)**: Copyright (c) 2026 Hessam Mamagani. Licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)** — see [LICENSE](https://github.com/Hessam-Mamagani/guardgit-mcp/blob/main/LICENSE). Free for personal, open-source, and local developer CLI/MCP usage. Any modified or network-hosted derivative must remain open-source under AGPL-3.0 with original copyright attribution.
+- **Commercial / Enterprise License**: Organizations or developers wishing to embed GuardGit MCP inside proprietary/closed-source software, distribute modified closed-source derivatives, or license enterprise Pro integrations can obtain a commercial license — see [COMMERCIAL_LICENSE.md](https://github.com/Hessam-Mamagani/guardgit-mcp/blob/main/COMMERCIAL_LICENSE.md).
