@@ -44,6 +44,7 @@ async function runSmokeAgainstEntry(entryRelativePath: string): Promise<void> {
       assert.equal(tool.annotations?.destructiveHint, false, `Tool ${tool.name} missing destructiveHint: false`);
       assert.equal(tool.annotations?.idempotentHint, true, `Tool ${tool.name} missing idempotentHint: true`);
       assert.equal(tool.annotations?.openWorldHint, false, `Tool ${tool.name} missing openWorldHint: false`);
+      assert.ok(tool.outputSchema && typeof tool.outputSchema === "object", `Tool ${tool.name} missing outputSchema`);
     }
 
     const cockpitTool = toolsRes.tools.find((t) => t.name === "open_guardgit_cockpit");

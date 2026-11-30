@@ -30,6 +30,228 @@ export const COCKPIT_RESOURCE_URI = "ui://guardgit/cockpit.html";
 export const SERVER_NAME = "guardgit-mcp";
 export const SERVER_VERSION = "1.0.2";
 
+const SeveritySchema = z.enum(["critical", "high", "medium", "low"]);
+const GuardVerdictSchema = z.enum(["PASS", "WARN", "BLOCK"]);
+const GuardCategorySchema = z.enum([
+  "secret",
+  "credential_file",
+  "large_blob",
+  "binary",
+  "artifact",
+  "database",
+  "junk",
+]);
+const SensitiveCategorySchema = z.enum([
+  "auth_security",
+  "database_migration",
+  "ci_cd_infra",
+  "dependencies_lock",
+  "config_runtime",
+  "core_api_contract",
+]);
+const BlastRiskBandSchema = z.enum(["LOW", "MODERATE", "HIGH", "CRITICAL"]);
+const CommitTypeSchema = z.enum([
+  "feat",
+  "fix",
+  "refactor",
+  "test",
+  "docs",
+  "ci",
+  "build",
+  "config",
+  "style",
+  "chore",
+]);
+
+const IgnoreOptionSchema = z.object({
+  pattern: z.string(),
+  label: z.string(),
+  description: z.string(),
+  kind: z.enum(["file", "folder", "basename", "extension"]),
+});
+
+const GuardFindingSchema = z.object({
+  id: z.string(),
+  ruleId: z.string(),
+  severity: SeveritySchema,
+  category: GuardCategorySchema,
+  badge: z.string(),
+  path: z.string(),
+  line: z.number().optional(),
+  title: z.string(),
+  reason: z.string(),
+  maskedSnippet: z.string().optional(),
+  sizeBytes: z.number().optional(),
+  gitignoreRule: z.string(),
+  isFolderRule: z.boolean(),
+  remediationCommands: z.array(z.string()),
+  ignoreOptions: z.array(IgnoreOptionSchema),
+});
+
+const GuardScanResultSchema = z.object({
+  source: z.enum(["repo", "diff", "files", "empty"]),
+  repoPath: z.string().optional(),
+  branch: z.string().optional(),
+  verdict: GuardVerdictSchema.describe("PASS (riskScore < 15, no critical/high/medium), WARN (high/medium or score >= 15), or BLOCK (any critical or score >= 60)."),
+  riskScore: z.number().describe("Normalized 0-100 pre-commit risk score."),
+  summary: z.object({
+    totalFindings: z.number(),
+    critical: z.number(),
+    high: z.number(),
+    medium: z.number(),
+    low: z.number(),
+    filesScanned: z.number(),
+  }),
+  findings: z.array(GuardFindingSchema),
+  suggestedGitignoreBlock: z.string(),
+  scannedAt: z.string(),
+});
+
+const JsonArrayDiffSummarySchema = z.object({
+  strategy: z.enum(["primitive", "key", "edge", "hash"]),
+  keyName: z.string().optional(),
+  oldLength: z.number(),
+  newLength: z.number(),
+  addedCount: z.number(),
+  removedCount: z.number(),
+  modifiedCount: z.number(),
+  addedSamples: z.array(z.string()),
+  removedSamples: z.array(z.string()),
+  modifiedSamples: z.array(z.string()),
+  bulkShiftedFields: z.array(z.string()),
+});
+
+const JsonDiffNodeSchema = z.object({
+  path: z.string(),
+  kind: z.enum(["added", "removed", "modified", "type_changed"]),
+  oldType: z.string().optional(),
+  newType: z.string().optional(),
+  oldPreview: z.string().optional(),
+  newPreview: z.string().optional(),
+  arraySummary: JsonArrayDiffSummarySchema.optional(),
+  breaking: z.boolean(),
+  breakingReason: z.string().optional(),
+});
+
+const StructuralJsonDiffResultSchema = z.object({
+  filePath: z.string(),
+  oldBytes: z.number(),
+  newBytes: z.number(),
+  isMinified: z.boolean(),
+  semanticallyEqual: z.boolean(),
+  stats: z.object({
+    added: z.number(),
+    removed: z.number(),
+    modified: z.number(),
+    typeChanged: z.number(),
+    breakingCount: z.number(),
+    totalNodes: z.number(),
+  }),
+  metadataHints: z.array(z.string()),
+  nodes: z.array(JsonDiffNodeSchema),
+  breakingChanges: z.array(JsonDiffNodeSchema),
+  textSummary: z.string(),
+  error: z.string().optional(),
+});
+
+const ChangedFileMetricSchema = z.object({
+  path: z.string(),
+  oldPath: z.string().nullable().optional(),
+  status: z.string(),
+  staged: z.boolean(),
+  unstaged: z.boolean(),
+  untracked: z.boolean(),
+  additions: z.number(),
+  deletions: z.number(),
+  isBinary: z.boolean(),
+  sensitiveCategories: z.array(SensitiveCategorySchema),
+  riskWeight: z.number(),
+});
+
+const DirectoryHeatmapEntrySchema = z.object({
+  directory: z.string(),
+  fileCount: z.number(),
+  additions: z.number(),
+  deletions: z.number(),
+  riskScore: z.number(),
+  categories: z.array(SensitiveCategorySchema),
+  files: z.array(z.string()),
+});
+
+const MergeConflictResultSchema = z.object({
+  checked: z.boolean(),
+  targetBranch: z.string(),
+  sourceRef: z.string(),
+  mergeBase: z.string().optional(),
+  aheadCount: z.number(),
+  behindCount: z.number(),
+  hasConflicts: z.boolean(),
+  treeOid: z.string().optional(),
+  conflictedFiles: z.array(z.string()),
+  conflictDetails: z.array(z.string()),
+  workingTreeOverlapFiles: z.array(z.string()),
+  note: z.string(),
+});
+
+const BlastRadiusResultSchema = z.object({
+  repoPath: z.string().optional(),
+  branch: z.string(),
+  score: z.number().describe("0-100 blast-radius risk score."),
+  band: BlastRiskBandSchema,
+  totals: z.object({
+    filesChanged: z.number(),
+    stagedFiles: z.number(),
+    unstagedFiles: z.number(),
+    untrackedFiles: z.number(),
+    additions: z.number(),
+    deletions: z.number(),
+    binaryFiles: z.number(),
+    directoriesTouched: z.number(),
+  }),
+  sensitiveHits: z.record(z.string(), z.array(z.string())),
+  heatmap: z.array(DirectoryHeatmapEntrySchema),
+  files: z.array(ChangedFileMetricSchema),
+  mergeAdvice: MergeConflictResultSchema,
+  recommendations: z.array(z.string()),
+  analyzedAt: z.string(),
+});
+
+const AtomicCommitGroupSchema = z.object({
+  order: z.number(),
+  type: CommitTypeSchema,
+  scope: z.string(),
+  suggestedMessage: z.string(),
+  rationale: z.string(),
+  files: z.array(
+    z.object({
+      path: z.string(),
+      status: z.string(),
+      additions: z.number(),
+      deletions: z.number(),
+    }),
+  ),
+  totalAdditions: z.number(),
+  totalDeletions: z.number(),
+  stageCommands: z.array(z.string()),
+});
+
+const AtomicCommitPlanResultSchema = z.object({
+  repoPath: z.string().optional(),
+  branch: z.string().optional(),
+  totalFilesConsidered: z.number(),
+  plannedFileCount: z.number(),
+  groups: z.array(AtomicCommitGroupSchema),
+  excludedRiskyFiles: z.array(
+    z.object({
+      path: z.string(),
+      severity: SeveritySchema,
+      reason: z.string(),
+    }),
+  ),
+  summaryNote: z.string(),
+  plannedAt: z.string(),
+});
+
 const SAMPLE_OLD_JSON = JSON.stringify(
   {
     name: "example-service",
@@ -270,7 +492,7 @@ export function createGuardGitServer(
     {
       title: "GuardGit Cockpit",
       description:
-        "Launch the interactive visual GuardGit Cockpit dashboard for an all-in-one repository health overview. Use ONLY when the user explicitly requests the visual cockpit UI or a combined full-repo pre-commit report. Do NOT call this for a single targeted check — prefer the focused tools (scan_precommit_guard, diff_structural_json, analyze_blast_radius, or plan_atomic_commits) for programmatic or single-purpose requests. Strictly read-only: never mutates files or commits.",
+        "Launch the interactive SEP-1865 visual GuardGit Cockpit UI for a human user needing an all-in-one repository health dashboard. Use ONLY when the user asks to open the visual cockpit or wants a combined full-repo pre-commit report; do NOT call this for automated or single-purpose checks — use scan_precommit_guard, diff_structural_json, analyze_blast_radius, or plan_atomic_commits instead. Strictly read-only (atomic commit planning never runs git commit). Invocation renders the UI resource and returns a combined text summary plus structured guard, blastRadius, atomicPlan, and jsonDiff snapshot.",
       annotations: {
         title: "GuardGit Cockpit",
         readOnlyHint: true,
@@ -291,6 +513,18 @@ export function createGuardGitServer(
           .string()
           .optional()
           .describe("Optional JSON file relative path to diff against HEAD."),
+      },
+      outputSchema: {
+        view: z.enum(["overview", "guard", "json-diff", "blast-radius", "atomic-commits"]),
+        repoPath: z.string(),
+        isGitRepo: z.boolean(),
+        branch: z.string(),
+        guard: GuardScanResultSchema,
+        blastRadius: BlastRadiusResultSchema,
+        atomicPlan: AtomicCommitPlanResultSchema,
+        jsonDiff: StructuralJsonDiffResultSchema.optional(),
+        modifiedJsonFiles: z.array(z.string()),
+        generatedAt: z.string(),
       },
       _meta: {
         ui: {
@@ -338,7 +572,7 @@ export function createGuardGitServer(
     {
       title: "Pre-Commit Secret & Artifact Guard",
       description:
-        "Prefer this focused tool over open_guardgit_cockpit whenever you only need secret, credential, or artifact detection. Read-only scan of a repository, unified diff, or file list for leaked .env files, cloud/LLM API keys, JWTs, private keys, high-entropy secrets, large/binary blobs, local DBs, and build artifacts; returns masked findings, 0-100 risk score, PASS/WARN/BLOCK verdict, and copyable remediation commands (never modifies files).",
+        "Run first in a pre-commit workflow (before plan_atomic_commits) and prefer over open_guardgit_cockpit whenever only secret, credential, or artifact detection is needed. Mode selection: scans in-memory files if provided, else raw unified diff if provided, else live repoPath (default cwd). Detects .env files, cloud/LLM API keys, JWTs, private keys, high-entropy secrets, large/binary blobs, DBs, and build artifacts. Verdict thresholds: PASS (riskScore < 15, zero critical/high/medium), WARN (high/medium or score >= 15; review first), BLOCK (any critical finding or score >= 60; halt commit/push and present returned remediationCommands and suggestedGitignoreBlock). Strictly read-only; returns masked findings (capped at 150), summary counts, verdict, and riskScore.",
       annotations: {
         title: "Pre-Commit Secret & Artifact Guard",
         readOnlyHint: true,
@@ -382,6 +616,13 @@ export function createGuardGitServer(
           .optional()
           .describe("Include untracked files in repository scans (default: true)."),
       },
+      outputSchema: {
+        view: z.literal("guard"),
+        repoPath: z.string(),
+        branch: z.string(),
+        guard: GuardScanResultSchema,
+        generatedAt: z.string(),
+      },
       _meta: {
         ui: {
           resourceUri: COCKPIT_RESOURCE_URI,
@@ -424,7 +665,7 @@ export function createGuardGitServer(
     {
       title: "Structural JSON Diff Engine",
       description:
-        "Prefer this focused tool over open_guardgit_cockpit whenever you only need to compare JSON files or payloads. Read-only semantic key-level and keyed-array diff with automatic breaking-change detection for two inline JSON strings or a tracked repository JSON file against a Git ref (default: HEAD).",
+        "Prefer this focused tool over open_guardgit_cockpit whenever you only need to compare JSON files or payloads (do not use for non-JSON source diffs). Mode selection: pass both oldJson and newJson for inline payload diffing; OR pass filePath (with optional repoPath and baseRef, default HEAD) to diff a tracked repository JSON file; OR pass {} to auto-diff the first modified .json file in repoPath (falls back to a demo sample if none). Strictly read-only; returns byte stats, semantic diff nodes (truncated to maxNodes / max 150 in structured output), breakingChanges flagged with breaking and breakingReason, and textSummary.",
       annotations: {
         title: "Structural JSON Diff Engine",
         readOnlyHint: true,
@@ -454,6 +695,12 @@ export function createGuardGitServer(
           .max(500)
           .optional()
           .describe("Maximum semantic diff nodes to return (default: 200)."),
+      },
+      outputSchema: {
+        view: z.literal("json-diff"),
+        repoPath: z.string(),
+        jsonDiff: StructuralJsonDiffResultSchema,
+        generatedAt: z.string(),
       },
       _meta: {
         ui: {
@@ -527,7 +774,7 @@ export function createGuardGitServer(
     {
       title: "Blast-Radius & Merge-Tree Conflict Advisor",
       description:
-        "Prefer this focused tool over open_guardgit_cockpit whenever you only need change-impact scoring or merge conflict prediction. Read-only blast-radius heatmap across sensitive paths (auth, migrations, CI/CD, API contracts, config) plus an in-memory git merge-tree --write-tree dry-run conflict check against a target branch (zero working-tree mutations).",
+        "Prefer this focused tool over open_guardgit_cockpit whenever you only need change-impact risk scoring or merge-conflict prediction (not secret scanning or commit splitting). On a Git repo, blast-radius scoring across sensitive paths (auth, migrations, CI/CD, API contracts, config) and the strictly read-only in-memory git merge-tree --write-tree dry-run against targetBranch always run together with zero working-tree mutations; passing synthetic files scores those in memory instead of reading working-tree status. Returns 0-100 score, band (LOW/MODERATE/HIGH/CRITICAL), directory heatmap, sensitiveHits, mergeAdvice (hasConflicts, conflictedFiles, conflictDetails), and recommendations.",
       annotations: {
         title: "Blast-Radius & Merge-Tree Conflict Advisor",
         readOnlyHint: true,
@@ -560,6 +807,13 @@ export function createGuardGitServer(
           )
           .optional()
           .describe("Optional synthetic file metrics for in-memory blast-radius scoring."),
+      },
+      outputSchema: {
+        view: z.literal("blast-radius"),
+        repoPath: z.string(),
+        branch: z.string(),
+        blastRadius: BlastRadiusResultSchema,
+        generatedAt: z.string(),
       },
       _meta: {
         ui: {
@@ -602,7 +856,7 @@ export function createGuardGitServer(
     {
       title: "Atomic Commit Splitter",
       description:
-        "Prefer this focused tool over open_guardgit_cockpit whenever you only need to split changes into clean commits. Read-only planner that groups staged and unstaged changes into logically ordered Conventional Commits while automatically excluding blocked secrets and build artifacts, returning ready-to-run git add/commit commands without mutating the repository.",
+        "Prefer this focused tool over open_guardgit_cockpit whenever you only need to organize working-tree changes into clean commits (typically run after scan_precommit_guard). Strictly read-only: generates a proposed Conventional Commit plan without running git add or git commit. Groups staged/unstaged repoPath changes (or synthetic in-memory files) into ordered groups while automatically withholding blocked secrets and artifacts when excludeRisky is true (default). Returns ordered groups (suggestedMessage, rationale, files, copyable stageCommands), excludedRiskyFiles, and summaryNote.",
       annotations: {
         title: "Atomic Commit Splitter",
         readOnlyHint: true,
@@ -632,6 +886,13 @@ export function createGuardGitServer(
           .boolean()
           .optional()
           .describe("Automatically withhold blocked secret/artifact files (default: true)."),
+      },
+      outputSchema: {
+        view: z.literal("atomic-commits"),
+        repoPath: z.string(),
+        branch: z.string(),
+        atomicPlan: AtomicCommitPlanResultSchema,
+        generatedAt: z.string(),
       },
       _meta: {
         ui: {

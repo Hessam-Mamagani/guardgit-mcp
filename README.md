@@ -1,5 +1,7 @@
 # GuardGit MCP
 
+[![Glama MCP Server](https://glama.ai/mcp/servers/Hessam-Mamagani/guardgit-mcp/badge)](https://glama.ai/mcp/servers/Hessam-Mamagani/guardgit-mcp)
+
 **Pre-Commit DevSecOps Safety Net & Structural Diff Cockpit for Autonomous AI Coding Agents**
 
 GuardGit MCP is an open-source (**GNU AGPL-3.0**, with Commercial Dual-Licensing available), zero-mutation **SEP-1865 MCP App** and **CLI** (`npx guardgit-mcp`) that protects repositories from the four most common failure modes of autonomous AI coding agents:
