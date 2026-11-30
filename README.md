@@ -1,6 +1,8 @@
 # GuardGit MCP
 
-[![Glama MCP Server](https://glama.ai/mcp/servers/Hessam-Mamagani/guardgit-mcp/badge)](https://glama.ai/mcp/servers/Hessam-Mamagani/guardgit-mcp)
+[![Glama MCP Server](https://glama.ai/mcp/servers/Hessam-Mamagani/guardgit-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Hessam-Mamagani/guardgit-mcp)
+[![npm version](https://img.shields.io/npm/v/guardgit-mcp?style=flat-square&color=0ea5e9&label=npm)](https://www.npmjs.com/package/guardgit-mcp)
+[![npm weekly downloads](https://img.shields.io/npm/dw/guardgit-mcp?style=flat-square&color=10b981&label=downloads)](https://www.npmjs.com/package/guardgit-mcp)
 
 **Pre-Commit DevSecOps Safety Net & Structural Diff Cockpit for Autonomous AI Coding Agents**
 
